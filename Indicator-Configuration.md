@@ -8,7 +8,7 @@
 |------|------|--------|------|
 | `text-format` | String | `<white>{damage}` | MiniMessage 模板，`{damage}` 替换为格式化后的数值 |
 | `decimal-places` | int | `1` | 数值保留的小数位数 |
-| `position` | Enum | `PROJECTED` | 生成位置算法（见下方枚举表） |
+| `position` | Enum | `AIM` | 生成位置算法（见下方枚举表） |
 | `animation` | String | null | 关联的动画定义名称（引用 [[animations/*.yml|Animation-Configuration]]） |
 | `billboard` | Enum | `CENTER` | TextDisplay 朝向约束 |
 | `see-through` | boolean | `false` | 是否穿透方块渲染 |
@@ -27,12 +27,12 @@
 
 ## position 枚举值
 
-| 值 | 说明 |
-|----|------|
-| `PROJECTED` | 近战或有向技能（指向攻击来源方向） |
-| `CLAMPED` | 群伤/DoT/溅射伤害（限制在实体范围内） |
-| `RAY_TRACED` | 狙击/精确单体（沿投射方向追踪） |
-| `ATTACKER` | 攻击者眼部位置（浮动文字/自 buff） |
+| 值 | 算法 | 适用场景 |
+|----|------|----------|
+| `AIM` | 点积视线投影 | 近战、有向技能：指示器沿攻击者视线投影到被攻击者近侧表面。对投掷物也适用（投掷物实体位置即撞击点，投影结果自然落在入射面外侧）。 |
+| `SURFACE` | AABB 钳制 | 群伤、爆炸、DoT 跳伤：指示器出现在被攻击者身体表面离攻击者最近的点。无方向计算，速度最快；攻击者为 null 时自动退化为在被攻击者自身体内显示。 |
+| `IMPACT` | Liang-Barsky 射线检测 | 近战精确命中、投掷物撞击：找出攻击者视线与被攻击者 AABB 的精确入射交点。**硬性 5 格距离限制**——超过 5 格或射线未命中时退回 `(vX, vY + vH × 0.75, vZ)`（上半身中心）。**不适合远程弓箭/狙击**。 |
+| `ORIGIN` | 直接取攻击者(眼睛)坐标 | 治愈数字、自 buff、反伤（荆棘）、连击浮字：指示器出现在伤害来源方，而非被攻击者身上。 |
 
 ## billboard 枚举值
 
@@ -49,7 +49,7 @@
 default:
   text-format: "<white>{damage}"
   decimal-places: 1
-  position: PROJECTED
+  position: AIM
   animation: critical_hit
   billboard: CENTER
   see-through: false
