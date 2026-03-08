@@ -1,0 +1,83 @@
+# indicator/*.yml — 指示器配置
+
+每个 YAML 文件中的顶层键为 **tag 名称**，事件映射脚本通过 tag 引用对应的指示器配置。匹配不到时回退到 `default`。
+
+## 全部可用字段
+
+| 字段 | 类型 | 默认值 | 说明 |
+|------|------|--------|------|
+| `text-format` | String | `<white>{damage}` | MiniMessage 模板，`{damage}` 替换为格式化后的数值 |
+| `decimal-places` | int | `1` | 数值保留的小数位数 |
+| `position` | Enum | `PROJECTED` | 生成位置算法（见下方枚举表） |
+| `animation` | String | null | 关联的动画定义名称（引用 [[animations/*.yml|Animation-Configuration]]） |
+| `billboard` | Enum | `CENTER` | TextDisplay 朝向约束 |
+| `see-through` | boolean | `false` | 是否穿透方块渲染 |
+| `text-shadow` | boolean | `true` | 是否显示文字阴影 |
+| `background` | int | `0x40000000` | ARGB 背景颜色（`0xAARRGGBB` 或十进制） |
+| `view-range` | float | `1.0` | 客户端可见距离倍率 |
+| `teleport-duration` | int | `0` | 位置/旋转插值 tick 数（0 = 立即传送） |
+| `brightness` | int | `-1` | 亮度覆盖（-1 = 使用世界光照） |
+| `shadow-radius` | float | `0` | 地面阴影半径 |
+| `shadow-strength` | float | `1.0` | 地面阴影强度 |
+| `glow-color` | int | `0` | 发光颜色覆盖（RGB，0 = 默认白色） |
+| `line-width` | int | `200` | 文本最大行宽（像素） |
+| `only-player` | boolean | `true` | 仅在攻击者为玩家时触发 |
+| `number-format` | String | null | 数字量化缩写规则名称（引用 [[number-format.yml|Number-Format]]） |
+| `char-replace` | String | null | 字符替换规则名称（引用 [[char-replace.yml|Character-Replace]]） |
+
+## position 枚举值
+
+| 值 | 说明 |
+|----|------|
+| `PROJECTED` | 点积投影（近战/有向技能） |
+| `CLAMPED` | AABB 约束（群伤/DoT/溅射伤害） |
+| `RAY_TRACED` | Liang-Barsky 光线追踪（狙击/精确单体） |
+| `ATTACKER` | 攻击者眼部位置（浮动文字/自 buff） |
+
+## billboard 枚举值
+
+| 值 | 说明 |
+|----|------|
+| `FIXED` | 固定在世界空间 |
+| `VERTICAL` | 仅竖直旋转 |
+| `HORIZONTAL` | 仅水平旋转 |
+| `CENTER` | 总是面向玩家 |
+
+## 示例
+
+```yaml
+default:
+  text-format: "<white>{damage}"
+  decimal-places: 1
+  position: PROJECTED
+  animation: critical_hit
+  billboard: CENTER
+  see-through: false
+  text-shadow: true
+  background: 0x40000000
+  view-range: 32.0
+  only-player: true
+  number-format: compact        # 引用 number-format.yml 中的规则
+  char-replace: double-struck   # 引用 char-replace.yml 中的规则
+```
+
+### 多 tag 示例
+
+```yaml
+# damage-indicator.yml
+default:
+  text-format: "<white>{damage}"
+  animation: float_fade
+
+CRITICAL:
+  text-format: "<red><bold>✦ {damage} ✦"
+  animation: critical_hit
+
+FIRE:
+  text-format: "<gold>🔥 {damage}"
+  animation: float_fade
+
+POISON:
+  text-format: "<dark_green>☠ {damage}"
+  animation: float_fade
+```
