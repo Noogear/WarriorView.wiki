@@ -24,6 +24,7 @@
 - [[Getting Started|Getting-Started]] — 安装与配置文件结构
 - [[Commands|Commands]] — 命令列表
 - **配置文件：**
+  - [[config.yml|Configuration]]
   - [[message.yml|Message-Configuration]]
   - [[number-format.yml|Number-Format]]
   - [[char-replace.yml|Character-Replace]]

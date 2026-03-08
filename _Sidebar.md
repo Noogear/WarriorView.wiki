@@ -6,6 +6,7 @@
 
 ### 配置文件
 
+- [[config.yml|Configuration]]
 - [[message.yml|Message-Configuration]]
 - [[number-format.yml|Number-Format]]
 - [[char-replace.yml|Character-Replace]]

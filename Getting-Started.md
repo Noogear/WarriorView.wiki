@@ -11,6 +11,7 @@
 
 ```
 plugins/WarriorView/
+├── config.yml                          # 全局配置（调度器/指示器/调试）
 ├── message.yml                         # 消息模板
 ├── number-format.yml                   # 数字量化缩写规则
 ├── char-replace.yml                    # 字符替换规则

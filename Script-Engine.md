@@ -18,7 +18,7 @@ GloomLib Script Module — 高性能 YAML 脚本引擎。将 YAML 声明式脚�
 - [属性链解析](#属性链解析)
 - [完整示例](#完整示例)
 
-> 数学表达式完整参考 → [[数学表达式|Math-Expressions]]
+> 数学表达式完整语法（运算符、内置函数、使用场景）→ [[数学表达式|Math-Expressions]]
 
 ---
 
@@ -162,18 +162,18 @@ value: "com.example.PlayerEntity"
 
 ```yaml
 # 标准格式
-- action: "sendMessage"
-  args: ["Hello {playerName}!"]
-  store: "result"                          # 可选：捕获返回值
+- action: "showIndicator"
+  args: ["{target}", "{source}", "{value}", "CRITICAL"]
 
 # 短语法（动态推断）
-- sendMessage: ["Hello {playerName}!"]
+# 当节点中不含保留字段（check/switch/return/any/all/math）时，
+# 引擎将第一个非保留字段视为 action 名，其值视为 args
+- showIndicator: ["{target}", "{source}", "{value}", "{cause.name}"]
 
-# 无参动作
-- action: "markProcessed"
-
-# 纯字符串简写
-- "markProcessed"
+# 捕获返回值
+- action: "someAction"
+  args: ["arg1"]
+  store: "result"
 ```
 
 | 字段 | 类型 | 必填 | 说明 |
@@ -181,6 +181,19 @@ value: "com.example.PlayerEntity"
 | `action` | String | **是** | 已注册的动作名 |
 | `args` | List | 否 | 参数列表，支持 `{变量}` 模板插值 |
 | `store` | String | 否 | 将返回值存入此变量名 |
+
+#### WarriorView 内置动作
+
+| 动作 | 参数 | 说明 |
+|------|------|------|
+| `showIndicator` | `[target, source, value, tag]` | 触发指示器显示 |
+
+- `target` — 受击实体（LivingEntity）
+- `source` — 攻击来源实体（Entity）
+- `value` — 数值（double）
+- `tag` — 指示器标签，对应 [[indicator/*.yml|Indicator-Configuration]] 中的 tag 名称
+
+> 第三方插件可通过 API 注册自定义动作，详见 WarriorView API。
 
 ---
 
@@ -244,7 +257,7 @@ value: "com.example.PlayerEntity"
 | `math` / `expr` | String | **是** | 数学表达式（支持 `{变量}` 引用） |
 | `store` | String | **是** | 结果存入此变量名（double 类型） |
 
-> 完整的数学表达式语法 → [[数学表达式|Math-Expressions]]
+> 完整的运算符、内置函数、优先级和使用场景 → [[数学表达式|Math-Expressions]]
 
 ---
 
@@ -392,41 +405,37 @@ player.inventory[0].amount
 
 ## 完整示例
 
-### 示例 1：伤害指示器脚本
+### 示例 1：伤害指示器（实际默认配置）
 
 ```yaml
 id: "damage-indicator"
 event: "org.bukkit.event.entity.EntityDamageByEntityEvent"
-priority: 0
+priority: 3
 
 variables:
-  damage: "damage"
-  entity: "entity"
-  damager: "damager"
+  target: "entity"
+  source: "damager"
+  value: "finalDamage"
+  cause: "cause"
+  critical: "critical"
 
 flow:
-  - check: damage
-    op: ">"
-    value: 0
-
-  - check: damager
+  - check: target
     op: "instanceof"
-    value: "org.bukkit.entity.Player"
+    value: "org/bukkit/entity/LivingEntity"
 
-  - math: "{damage} * 1.5"
-    store: "finalDmg"
+  - check: value
+    op: ">"
+    value: "0"
 
-  - switch: finalDmg
-    cases:
-      HIGH:
-        - action: "showCritIndicator"
-          args: ["{finalDmg}"]
-      LOW:
-        - action: "showNormalIndicator"
-          args: ["{finalDmg}"]
+  - check: critical
+    op: "!="
+    value: true
+    on_fail:
+      - showIndicator: ["{target}", "{source}", "{value}", "CRITICAL"]
+      - return
 
-  - action: "sendMessage"
-    args: ["造成 {finalDmg} 点伤害"]
+  - showIndicator: ["{target}", "{source}", "{value}", "{cause.name}"]
 ```
 
 ### 示例 2：复合条件与失败回退
@@ -451,8 +460,7 @@ flow:
       - check: entity
         op: "!null"
     on_fail:
-      - action: "log"
-        args: ["PVP 守卫：条件不满足"]
+      - return
 
   - any:
       - check: damage
@@ -462,68 +470,5 @@ flow:
         op: "starts_with"
         value: "NETHERITE"
 
-  - action: "applyDamage"
-    args: ["{damage}"]
-  - return: true
-```
-
-### 示例 3：数学计算与奖励发放
-
-```yaml
-id: "calc-reward"
-event: "com.example.QuestCompleteEvent"
-
-variables:
-  level: "playerLevel"
-  difficulty: "questDifficulty"
-
-flow:
-  - math: "{level} * {difficulty} * 10"
-    store: "reward"
-
-  - check: reward
-    op: "<="
-    value: 10000
-    on_fail:
-      - action: "log"
-        args: ["奖励超过上限，截断为 10000"]
-
-  - action: "grantReward"
-    args: ["{reward}"]
-    store: "granted"
-
-  - return: "{granted}"
-```
-
-### 示例 4：数学表达式实战
-
-```yaml
-id: "rpg-damage-calc"
-event: "com.example.CombatEvent"
-
-variables:
-  attack: "attacker.attack"
-  defense: "target.defense"
-  level: "attacker.level"
-  isCritical: "attacker.criticalHit"
-
-flow:
-  - math: "{attack} * (1 + {level} * 0.05) - {defense} * 0.3"
-    store: "baseDmg"
-
-  - math: "{isCritical} >= 1 ? {baseDmg} * 2.5 : {baseDmg}"
-    store: "finalDmg"
-
-  - math: "{finalDmg} * (1 + rand(0.3) - 0.15)"
-    store: "randomDmg"
-
-  - math: "clamp({randomDmg}, 1, 99999)"
-    store: "clampedDmg"
-
-  - check: clampedDmg
-    op: ">"
-    value: 0
-
-  - action: "applyDamage"
-    args: ["{clampedDmg}"]
+  - showIndicator: ["{entity}", "{entity}", "{damage}", "SPECIAL"]
 ```
