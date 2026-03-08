@@ -1,6 +1,6 @@
 # 脚本引擎完整参考
 
-GloomLib Script Module — 高性能 YAML 脚本引擎。将 YAML 声明式脚本编译为 JVM 字节码，运行性能等同于原生 Java 硬编码。
+GloomLib Script Module — 高性能 YAML 脚本引擎，将事件处理逻辑以声明式配置驱动。
 
 ## 目录
 
@@ -28,6 +28,7 @@ GloomLib Script Module — 高性能 YAML 脚本引擎。将 YAML 声明式脚�
 id: "my-script"                              # 脚本标识符（可选，默认 AnonymousScript）
 event: "com.example.MyEvent"                 # 必填，事件/载荷类的全限定名
 priority: 0                                  # 可选，事件优先级（整数，默认 0）
+ignore-cancelled: false                      # 可选，指定 true 时已取消事件不触发（默认 true）
 
 variables:
   # ...
@@ -41,6 +42,7 @@ flow:
 | `id` | String | 否 | `AnonymousScript` | 脚本唯一标识，用于日志和错误追踪 |
 | `event` | String | **是** | — | 载荷类全限定名 |
 | `priority` | Integer | 否 | `0` | 事件监听优先级 |
+| `ignore-cancelled` | boolean | 否 | `true` | `true` 时已被其他插件取消的事件不会触发脚本 |
 | `variables` | Map | 否 | `{}` | 变量声明映射 |
 | `flow` | List | 否 | `[]` | 流程节点列表 |
 

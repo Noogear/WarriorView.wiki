@@ -13,6 +13,7 @@ GloomLib 脚本引擎驱动的事件→动作映射。每个 YAML 文件定义�
 | `id` | String | 唯一标识（省略时使用文件名） |
 | `event` | String | 监听的 Bukkit 事件全限定类名 |
 | `priority` | int | 事件优先级（见下表） |
+| `ignore-cancelled` | boolean | 默认 `true`；为 `true` 时已被其他插件取消的事件不会触发脚本 |
 | `variables` | Map | 变量映射：`变量名: 事件属性路径` |
 | `flow` | List | 条件与动作列表（顺序执行） |
 
@@ -59,6 +60,7 @@ GloomLib 脚本引擎驱动的事件→动作映射。每个 YAML 文件定义�
 id: damage-indicator
 event: org.bukkit.event.entity.EntityDamageByEntityEvent
 priority: 3
+ignore-cancelled: true
 
 variables:
   target: entity
@@ -92,6 +94,7 @@ flow:
 id: regain-indicator
 event: org.bukkit.event.entity.EntityRegainHealthEvent
 priority: 3
+ignore-cancelled: true
 
 variables:
   target: entity

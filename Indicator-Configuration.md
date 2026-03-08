@@ -29,9 +29,9 @@
 
 | 值 | 说明 |
 |----|------|
-| `PROJECTED` | 点积投影（近战/有向技能） |
-| `CLAMPED` | AABB 约束（群伤/DoT/溅射伤害） |
-| `RAY_TRACED` | Liang-Barsky 光线追踪（狙击/精确单体） |
+| `PROJECTED` | 近战或有向技能（指向攻击来源方向） |
+| `CLAMPED` | 群伤/DoT/溅射伤害（限制在实体范围内） |
+| `RAY_TRACED` | 狙击/精确单体（沿投射方向追踪） |
 | `ATTACKER` | 攻击者眼部位置（浮动文字/自 buff） |
 
 ## billboard 枚举值
