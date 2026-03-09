@@ -1,24 +1,16 @@
-# 脚本引擎完整参考
+# 脚本引擎
 
-GloomLib Script Module — 高性能 YAML 脚本引擎，将事件处理逻辑以声明式配置驱动。
+WarriorView 使用 [GloomLib Script](https://github.com/Noogear/GloomLib/wiki/Script-Engine) 作为脚本引擎，YAML 配置文件可直接驱动事件处理逻辑。
+
+> **节点语法、操作符、模板字符串、属性链解析的完整文档** → [GloomLib Wiki](https://github.com/Noogear/GloomLib/wiki/Script-Engine)
 
 ## 目录
 
 - [顶层结构](#顶层结构)
 - [variables 变量声明](#variables-变量声明)
 - [flow 流程节点](#flow-流程节点)
-  - [check 条件判断](#check-条件判断)
-  - [action 动作调用](#action-动作调用)
-  - [return 返回值](#return-返回值)
-  - [switch 多分支](#switch-多分支)
-  - [math 数学运算](#math-数学运算)
-  - [any / all 复合条件](#any--all-复合条件)
-- [操作符完整参考](#操作符完整参考)
-- [模板字符串](#模板字符串)
-- [属性链解析](#属性链解析)
+- [WarriorView 内置动作](#warriorview-内置动作)
 - [完整示例](#完整示例)
-
-> 数学表达式完整语法（运算符、内置函数、使用场景）→ [[数学表达式|Math-Expressions]]
 
 ---
 
@@ -93,96 +85,44 @@ variables:
 
 `flow` 是一个有序列表，引擎按顺序执行每个节点。共支持 **7 种节点类型**：
 
-| 类型 | YAML 触发键 | 说明 |
-|------|-------------|------|
-| **CHECK** | `check` | 条件判断 |
-| **ACTION** | `action` 或动态推断 | 调用已注册动作 |
-| **RETURN** | `return` | 返回值并终止 |
-| **SWITCH** | `switch` | 多分支选择 |
-| **MATH** | `math` | 数学表达式求值 |
-| **ANY** | `any` | OR 复合条件 |
-| **ALL** | `all` | AND 复合条件 |
+| 类型 | YAML 触发键 | 说明 | 详细参考 |
+|------|-------------|------|----------|
+| **CHECK** | `check` | 条件判断 | [→ GloomLib](https://github.com/Noogear/GloomLib/wiki/Check-Node) |
+| **ACTION** | `action` 或动态推断 | 调用已注册动作 | [→ GloomLib](https://github.com/Noogear/GloomLib/wiki/Action-Node) |
+| **RETURN** | `return` | 返回值并终止 | [→ GloomLib](https://github.com/Noogear/GloomLib/wiki/Return-Node) |
+| **SWITCH** | `switch` | 多分支选择 | [→ GloomLib](https://github.com/Noogear/GloomLib/wiki/Switch-Node) |
+| **MATH** | `math` | 数学表达式求值 | [→ GloomLib](https://github.com/Noogear/GloomLib/wiki/Math-Node) |
+| **ANY** | `any` | OR 复合条件 | [→ GloomLib](https://github.com/Noogear/GloomLib/wiki/Composite-Conditions) |
+| **ALL** | `all` | AND 复合条件 | [→ GloomLib](https://github.com/Noogear/GloomLib/wiki/Composite-Conditions) |
 
-节点类型通过短语法自动推断，无需显式声明 `type` 字段。
+节点类型通过触发键自动推断，无需显式声明 `type` 字段。各节点的字段说明、value 类型、操作符请查阅上方链接。
 
 ---
 
-### check 条件判断
-
 ```yaml
-# 基本格式
-- check: <variable>
-  op: "<operator>"
-  value: <value>
-
-# 带失败动作
 - check: damage
   op: ">"
   value: 100
   on_fail:
-    - action: "log"
-      args: ["条件不满足"]
+    - return
 ```
 
-| 字段 | 类型 | 必填 | 说明 |
-|------|------|------|------|
-| `check` / `variable` | String | **是** | 检查的变量名 |
-| `op` | String | **是** | 操作符（支持 `!` 前缀取反） |
-| `value` | any | 视操作符 | 比较目标值 |
-| `on_fail` | List | 否 | 条件不满足时执行的动作列表 |
-
-#### value 字段支持的类型
-
-```yaml
-# 数值
-value: 100
-value: 3.14
-
-# 字符串
-value: "sword"
-
-# 布尔
-value: true
-
-# 列表（用于 in / between 操作符）
-value: ["sword", "bow", "axe"]           # in：候选值列表
-value: [10.0, 50.0]                       # between：[下界, 上界] 闭区间
-
-# 变量引用
-value: "{maxHp}"
-
-# 数学表达式（数值操作符时自动解析）
-value: "{maxHp} * 0.5"
-
-# 类名（用于 instanceof）
-value: "com.example.PlayerEntity"
-```
+> 完整字段说明、操作符列表 → [Check-Node](https://github.com/Noogear/GloomLib/wiki/Check-Node) · [操作符参考](https://github.com/Noogear/GloomLib/wiki/Operators)
 
 ---
 
-### action 动作调用
+### action 动作调用（快速参考）
 
 ```yaml
 # 标准格式
 - action: "showIndicator"
   args: ["{target}", "{source}", "{value}", "CRITICAL"]
 
-# 短语法（动态推断）
-# 当节点中不含保留字段（check/switch/return/any/all/math）时，
-# 引擎将第一个非保留字段视为 action 名，其值视为 args
+# 短语法（推荐）
 - showIndicator: ["{target}", "{source}", "{value}", "{cause.name}"]
-
-# 捕获返回值
-- action: "someAction"
-  args: ["arg1"]
-  store: "result"
 ```
 
-| 字段 | 类型 | 必填 | 说明 |
-|------|------|------|------|
-| `action` | String | **是** | 已注册的动作名 |
-| `args` | List | 否 | 参数列表，支持 `{变量}` 模板插值 |
-| `store` | String | 否 | 将返回值存入此变量名 |
+> 完整说明 → [Action-Node](https://github.com/Noogear/GloomLib/wiki/Action-Node)
 
 #### WarriorView 内置动作
 
@@ -199,214 +139,7 @@ value: "com.example.PlayerEntity"
 
 ---
 
-### return 返回值
-
-支持 5 种返回路径：
-
-```yaml
-# 1. 空返回（返回 null）
-- return
-
-# 2. 变量返回
-- return: "{damage}"
-
-# 3. 模板字符串返回
-- return: "HP:{hp} 伤害:{damage}"
-
-# 4. 字面量返回
-- return: 42
-- return: true
-- return: "固定文本"
-
-# 5. 集合字面量返回
-- return: [1, "{hp}", "fixed", true]
-```
-
----
-
-### switch 多分支
-
-```yaml
-- switch: weaponType
-  cases:
-    SWORD:
-      - action: "log"
-        args: ["剑类武器"]
-    BOW:
-      - action: "log"
-        args: ["弓类武器"]
-    DAGGER:
-      - action: "log"
-        args: ["匕首类武器"]
-```
-
-| 字段 | 类型 | 必填 | 说明 |
-|------|------|------|------|
-| `switch` / `variable` | String | **是** | 用于分支匹配的变量 |
-| `cases` | Map | **是** | 分支映射，key 为匹配值，value 为动作列表 |
-
----
-
-### math 数学运算
-
-```yaml
-- math: "{damage} * 1.5 + {bonus}"
-  store: "finalDamage"
-```
-
-| 字段 | 类型 | 必填 | 说明 |
-|------|------|------|------|
-| `math` / `expr` | String | **是** | 数学表达式（支持 `{变量}` 引用） |
-| `store` | String | **是** | 结果存入此变量名（double 类型） |
-
-> 完整的运算符、内置函数、优先级和使用场景 → [[数学表达式|Math-Expressions]]
-
----
-
-### any / all 复合条件
-
-```yaml
-# ANY（OR 短路）：任一子条件成立即通过
-- any:
-    - check: damage
-      op: ">"
-      value: 50
-    - check: weaponName
-      op: "=="
-      value: "sword"
-  on_fail:
-    - action: "log"
-      args: ["所有条件都不满足"]
-
-# ALL（AND 短路）：全部子条件成立才通过
-- all:
-    - check: damage
-      op: ">"
-      value: 10
-    - check: weaponName
-      op: "=="
-      value: "sword"
-
-# 嵌套：ANY 内嵌 ALL，ALL 内嵌 ANY
-- any:
-    - all:
-        - check: damage
-          op: ">"
-          value: 100
-        - check: rank
-          op: ">="
-          value: 5
-    - check: weaponName
-      op: "=="
-      value: "legendary_sword"
-```
-
-| 字段 | 类型 | 必填 | 说明 |
-|------|------|------|------|
-| `any` / `all` | List | **是** | 子条件列表 |
-| `on_fail` | List | 否 | 条件不满足时执行的动作列表 |
-
----
-
-## 操作符完整参考
-
-所有操作符前均可加 `!` 前缀取反（如 `!null`、`!contains`、`!==`）。多重 `!` 自动规范化。
-
-### 操作符矩阵
-
-| 操作符 | 分类 | 说明 |
-|--------|------|------|
-| `null` | 空值检测 | 检查变量是否为 null |
-| `instanceof` | 类型检测 | 检查是否为指定类的实例，成功后**自动窄化**类型 |
-| `==` | 相等 | 相等比较 |
-| `!=` | 相等 | 不等比较 |
-| `>` | 数值 | 大于 |
-| `>=` | 数值 | 大于等于 |
-| `<` | 数值 | 小于 |
-| `<=` | 数值 | 小于等于 |
-| `between` | 数值 | 闭区间范围检查，value 为 `[low, high]` |
-| `starts_with` | 字符串 | 前缀匹配 |
-| `ends_with` | 字符串 | 后缀匹配 |
-| `matches` | 字符串 | Java 正则全匹配 |
-| `contains` | 成员 | 字符串包含 / 集合成员检查 |
-| `in` | 成员 | 检查变量值是否在给定列表中 |
-
-### 拼写纠错
-
-引擎内置常见拼写错误的自动提示：
-
-| 错误拼写 | 建议修正 |
-|----------|----------|
-| `startsWith`, `startswith`, `start_with` | `starts_with` |
-| `endsWith`, `endswith`, `end_with` | `ends_with` |
-| `match`, `regex` | `matches` |
-| `include`, `includes`, `has` | `contains` |
-| `eq`, `is`, `equal`, `equals` | `==` |
-| `ne`, `neq`, `not` | `!=` |
-| `gt` / `lt` / `gte` / `lte` | `>` / `<` / `>=` / `<=` |
-
-### instanceof 窄化
-
-`instanceof` 检查成功后，变量类型自动窄化为目标类，后续节点可直接访问子类属性：
-
-```yaml
-variables:
-  entity: "entity"
-
-flow:
-  - check: entity
-    op: "instanceof"
-    value: "org.bukkit.entity.Player"
-
-  # 窄化后可直接访问 Player 独有属性
-  - action: "log"
-    args: ["玩家名: {entity.playerName}"]
-```
-
----
-
-## 模板字符串
-
-使用 `{变量名}` 语法在字符串中插入变量值。
-
-```yaml
-# 单变量引用
-args: ["{damage}"]
-
-# 多变量模板
-args: ["玩家 {playerName} 受到 {damage} 点伤害"]
-
-# 点链引用
-args: ["{entity.name}"]
-
-# return 中使用模板
-- return: "HP:{hp} DMG:{damage}"
-```
-
----
-
-## 属性链解析
-
-属性路径支持多级嵌套：
-
-```
-player.inventory[0].amount
-  │       │      │     └── getAmount() → int
-  │       │      └──────── List.get(0) → ItemStack
-  │       └─────────────── getInventory() → List<ItemStack>
-  └─────────────────────── getPlayer() → Player
-```
-
-| 类型 | 语法 | 说明 |
-|------|------|------|
-| MethodAccessor | `property` | 标准 getter 调用 |
-| ListAccessor | `list[index]` | List.get(int) 调用 |
-| MapAccessor | `map[key]` | Map.get(String) 调用，支持引号包裹 key |
-
----
-
 ## 完整示例
-
 ### 示例 1：伤害指示器（实际默认配置）
 
 ```yaml
