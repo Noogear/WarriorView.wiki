@@ -12,6 +12,40 @@
 
 ---
 
+## space — 坐标空间
+
+指定动画的运动坐标系，适用于 `keyframe` 和 `equation` 类型。
+
+| 值 | 说明 |
+|-----|------|
+| `world` | **默认** — 世界坐标系，位移方向固定于世界 X/Y/Z 轴 |
+| `view` | 视角坐标系 — 位移方向相对于**造成伤害的实体**的面朝方向（+X=右方，+Z=前方） |
+
+`space: view` 别名：`local`、`relative`
+
+"攻击者"指触发此次伤害事件的实体（玩家、怪物等），坐标轴以其当前面朝方向为前方（+Z）、右手边为 +X。如果攻击者是玩家，则以该玩家击中目标时的朝向为准。
+
+使用视角坐标后，动画的水平运动会跟随攻击者的面朝方向旋转。例如 `move: { right: 0.3 }` 在 `space: view` 下始终偏向攻击者的右手边，而非世界的固定方向。
+
+```yaml
+animation:
+  directional_hit:
+    type: keyframe
+    space: view           # 相对攻击者朝向
+    settings:
+      billboard: center
+    timeline:
+      - time: 0
+        size: 1.0
+      - duration: 20
+        move: { right: 0.3, up: 0.5 }   # 向攻击者右方偏移
+        opacity: 0%
+```
+
+> **提示**：`space` 写在与 `type` 同级的位置，不在 `settings` 内。
+
+---
+
 ## settings 共享字段
 
 所有动画类型均可配置 `settings` 块：
@@ -129,12 +163,13 @@ animation:
 
 ## preset — 预设引用
 
-复用 `presets/` 中已定义的动画，可选覆盖显示设置。
+复用 `presets/` 中已定义的动画或模板，可选覆盖显示设置和模板参数。
 
 | 字段 | 类型 | 说明 |
 |------|------|------|
-| `id` | String | **必填**，指向已加载的动画/预设名称 |
+| `id` | String | **必填**，指向已加载的动画/预设/模板名称 |
 | `settings` | Object | 可选，覆盖引用动画的显示设置 |
+| `params` | Object | 可选，覆盖模板的默认参数（仅在引用模板时使用，详见下方 [模板参数化](#模板参数化) ） |
 
 ### 示例
 
@@ -164,3 +199,138 @@ preset:
         move: { up: 0.7 }
         opacity: 0%
 ```
+
+---
+
+## 模板参数化
+
+模板是一种带有可配置参数的预设。通过 `$参数名` 占位符，可以把一套动画定义做成"模板"，在多个地方以不同参数复用，避免大量复制粘贴。
+
+### 定义模板
+
+在预设文件（`presets/*.yml`）中，给普通预设添加 `params` 块即可将其声明为模板：
+
+```yaml
+preset:
+  float_template:
+    type: keyframe
+    params:                               # ← 声明参数及默认值
+      peak_size: 1.5
+      float_height: 0.5
+      fade_ticks: 15
+      spread: 0.5
+    settings:
+      billboard: center
+      offset:
+        x: "r * $spread - $spread / 2"   # settings 中同样可用 $参数
+        y: "r * 0.3"
+        z: "r * $spread - $spread / 2"
+    timeline:
+      - time: 0
+        size: 1.0
+        opacity: 100%
+      - duration: 5
+        size: $peak_size                  # 完整值 → 保持数字类型
+        move: { up: $float_height }
+      - duration: $fade_ticks
+        move: { up: 0.4 }
+        opacity: 0%
+```
+
+#### 参数占位符规则
+
+| 写法 | 示例 | 说明 |
+|------|------|------|
+| 完整值 | `size: $peak_size` | 整个值被替换，保持参数原始类型（数字、字符串等） |
+| 内嵌插值 | `x: "sin(t * $speed)"` | `$speed` 被替换为文本，结果仍为字符串 |
+
+- 参数名格式：以字母或下划线开头，后跟字母、数字、下划线（`$peak_size`、`$dur`）
+- 每个参数在 `params` 中必须声明默认值
+- 未被覆盖的参数自动使用默认值
+
+### 使用模板
+
+在动画文件（`animations/*.yml`）或同一预设文件中，通过 `type: preset` 引用模板，并用 `params` 覆盖需要修改的参数：
+
+```yaml
+animation:
+  strong_hit:
+    type: preset
+    id: float_template                    # 引用上方模板
+    params:                               # 覆盖部分参数
+      peak_size: 2.0
+      fade_ticks: 18
+      spread: 0.8
+    settings:                             # 还可以额外覆盖显示设置
+      view-range: 32
+
+  light_hit:
+    type: preset
+    id: float_template                    # 同一模板，不同参数
+    params:
+      peak_size: 1.0
+      fade_ticks: 10
+```
+
+> 上方 `strong_hit` 展开后等价于一个手写的 `keyframe` 动画——`$peak_size` 变成 `2.0`，`$fade_ticks` 变成 `18`，`$spread` 变成 `0.8`，而 `$float_height` 使用默认值 `0.5`。
+
+### 方程式模板
+
+模板同样适用于 `equation` 类型：
+
+```yaml
+preset:
+  spiral_template:
+    type: equation
+    params:
+      radius: 0.5
+      speed: 0.3
+      height_rate: 0.05
+      dur: 50
+    duration: $dur
+    sample_interval: 2
+    math:
+      position:
+        x: "sin(t * $speed) * $radius"
+        y: "t * $height_rate"
+        z: "cos(t * $speed) * $radius"
+      opacity: "127 - t * 2.5"
+```
+
+```yaml
+animation:
+  fast_spiral:
+    type: preset
+    id: spiral_template
+    params:
+      speed: 0.5                          # 加快旋转
+      radius: 0.8                         # 加大半径
+```
+
+### 模板嵌套
+
+模板可以引用另一个模板，支持一层嵌套：
+
+```yaml
+preset:
+  base_float:
+    type: keyframe
+    params:
+      height: 0.5
+    timeline:
+      - time: 0
+        size: 1.0
+      - duration: 15
+        move: { up: $height }
+        opacity: 0%
+
+  crit_float:
+    type: preset
+    id: base_float                        # 引用另一模板
+    params:
+      height: 0.8                         # 覆盖参数
+    settings:
+      text-shadow: true
+```
+
+> **注意**：嵌套深度最多一层，即 A 可以引用模板 B，但 B 不能再引用另一个模板。
