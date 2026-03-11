@@ -13,7 +13,7 @@
 | `billboard` | Enum | `CENTER` | TextDisplay 朝向约束 |
 | `see-through` | boolean | `false` | 是否穿透方块渲染 |
 | `text-shadow` | boolean | `true` | 是否显示文字阴影 |
-| `background` | int | `0x40000000` | ARGB 背景颜色（`0xAARRGGBB` 或十进制） |
+| `background` | int | `0x00000000` | ARGB 背景颜色（`0xAARRGGBB` 或十进制，`0x00000000` = 完全透明） |
 | `view-range` | float | `1.0` | 客户端可见距离倍率 |
 | `teleport-duration` | int | `0` | 位置/旋转插值 tick 数（0 = 立即传送） |
 | `brightness` | int | `-1` | 亮度覆盖（-1 = 使用世界光照） |
@@ -29,10 +29,12 @@
 
 | 值 | 适用场景 |
 |----|----------|
-| `AIM` | 近战、有向技能：指示器出现在攻击者瞄准方向上，贴近被攻击者朝向攻击者的一侧表面。对投掷物同样适用。 |
-| `SURFACE` | 群伤、爆炸、DoT 跳伤：指示器出现在被攻击者身体表面离攻击者最近的点，无需方向信息，适合来源不明确的伤害。 |
-| `IMPACT` | 精确近战命中、投掷物撞击（≤5 格有效范围）：指示器出现在视线与被攻击者碰撞体的真实交点处。**不适合远程弓箭/狙击等长距离攻击。** |
-| `ORIGIN` | 治愈数字、自 buff、反伤（荆棘）、连击浮字：指示器出现在伤害来源位置，而非被攻击者身上。如果是投掷物可以获取最精确坐标。 |
+| `AIM` | 近战、有向技能：指示器出现在来源（source）瞄准方向上，贴近目标（target）朝向来源的一侧表面。对投射物同样适用。 |
+| `SURFACE` | 群伤、爆炸、DoT 跳伤：指示器出现在目标（target）身体表面离来源（source）最近的点，无需方向信息，适合来源不明确的伤害。 |
+| `IMPACT` | 精确近战命中、投射物撞击（≤5 格有效范围）：指示器出现在视线与目标（target）碰撞体的真实交点处。**不适合远程弓箭/狙击等长距离攻击。** |
+| `SOURCE_ORIGIN` | 治愈数字、自 buff、反伤（荆棘）、连击浮字：指示器出现在来源（source）的眼睛位置或精确位置，而非目标身上。对投射物同样适用。|
+| `TARGET_EYE` | 指示器出现在目标（target）的眼睛高度。适用于需要精确对准目标头部的场景。（若对方没有头部则自动回退为BOTTOM） |
+| `TARGET_BOTTOM` | 指示器出现在目标（target）的脚底位置。适用于需要贴地显示的场景。 |
 
 ## billboard 枚举值
 
@@ -52,9 +54,9 @@ default:
   position: AIM
   animation: critical_hit
   billboard: CENTER
-  see-through: false
+  see-through: true
   text-shadow: true
-  background: 0x40000000
+  background: 0x00000000
   view-range: 32.0
   only-player: true
   number-format: compact        # 引用 number-format.yml 中的规则
