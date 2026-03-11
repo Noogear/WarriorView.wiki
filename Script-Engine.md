@@ -133,7 +133,7 @@ variables:
 - `target` — 受击实体（LivingEntity）
 - `source` — 攻击来源实体（Entity）
 - `value` — 数值（double）
-- `tag` — 指示器标签，对应 [[indicator/*.yml|Indicator-Configuration]] 中的 tag 名称
+- `tag` — 指示器标签，对应 [indicator/*.yml](Indicator-Configuration) 中的 tag 名称
 
 > 第三方插件可通过 API 注册自定义动作，详见 WarriorView API。
 

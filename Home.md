@@ -22,16 +22,16 @@
 
 ## 快速导航
 
-- [[Getting Started|Getting-Started]] — 安装与配置文件结构
-- [[Commands|Commands]] — 命令列表
+- [Getting Started](Getting-Started) — 安装与配置文件结构
+- [Commands](Commands) — 命令列表
 - **配置文件：**
-  - [[config.yml|Configuration]]
-  - [[message.yml|Message-Configuration]]
-  - [[number-format.yml|Number-Format]]
-  - [[char-replace.yml|Character-Replace]]
-  - [[indicator/*.yml|Indicator-Configuration]]
-  - [[animations/*.yml|Animation-Configuration]]
-  - [[event-mapping/*.yml|Event-Mapping]]
+  - [config.yml](Configuration)
+  - [message.yml](Message-Configuration)
+  - [number-format.yml](Number-Format)
+  - [char-replace.yml](Character-Replace)
+  - [indicator/*.yml](Indicator-Configuration)
+  - [animations/*.yml](Animation-Configuration)
+  - [event-mapping/*.yml](Event-Mapping)
 - **脚本引擎：**
-  - [[脚本引擎完整参考|Script-Engine]]
-  - [[数学表达式|Math-Expressions]]
+  - [脚本引擎完整参考](Script-Engine)
+  - [数学表达式](Math-Expressions)

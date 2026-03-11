@@ -9,7 +9,7 @@
 | `text-format` | String | `<white>{damage}` | MiniMessage 模板，`{damage}` 替换为格式化后的数值 |
 | `decimal-places` | int | `1` | 数值保留的小数位数 |
 | `position` | Enum | `AIM` | 生成位置算法（见下方枚举表） |
-| `animation` | String | null | 关联的动画定义名称（引用 [[animations/*.yml|Animation-Configuration]]） |
+| `animation` | String | null | 关联的动画定义名称（引用 [animations/*.yml](Animation-Configuration)） |
 | `billboard` | Enum | `CENTER` | TextDisplay 朝向约束 |
 | `see-through` | boolean | `false` | 是否穿透方块渲染 |
 | `text-shadow` | boolean | `true` | 是否显示文字阴影 |
@@ -22,8 +22,8 @@
 | `glow-color` | int | `0` | 发光颜色覆盖（RGB，0 = 默认白色） |
 | `line-width` | int | `200` | 文本最大行宽（像素） |
 | `only-player` | boolean | `true` | 仅在攻击者为玩家时触发 |
-| `number-format` | String | null | 数字量化缩写规则名称（引用 [[number-format.yml|Number-Format]]） |
-| `char-replace` | String | null | 字符替换规则名称（引用 [[char-replace.yml|Character-Replace]]） |
+| `number-format` | String | null | 数字量化缩写规则名称（引用 [number-format.yml](Number-Format)） |
+| `char-replace` | String | null | 字符替换规则名称（引用 [char-replace.yml](Character-Replace)） |
 
 ## position 枚举值
 

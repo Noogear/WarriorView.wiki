@@ -1,6 +1,6 @@
 # char-replace.yml — 字符替换规则
 
-定义字符替换方案，在 [[indicator/*.yml|Indicator-Configuration]] 中通过 `char-replace` 字段引用。
+定义字符替换方案，在 [indicator/*.yml](Indicator-Configuration) 中通过 `char-replace` 字段引用。
 
 ## 格式
 

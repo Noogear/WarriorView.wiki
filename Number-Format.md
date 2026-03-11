@@ -1,6 +1,6 @@
 # number-format.yml — 数字量化缩写规则
 
-定义数字量化缩写方案，在 [[indicator/*.yml|Indicator-Configuration]] 中通过 `number-format` 字段引用。
+定义数字量化缩写方案，在 [indicator/*.yml](Indicator-Configuration) 中通过 `number-format` 字段引用。
 
 ## 格式
 

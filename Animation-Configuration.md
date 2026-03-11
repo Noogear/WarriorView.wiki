@@ -1,6 +1,6 @@
 # animations/*.yml — 动画配置
 
-根键为 `animation:`，每个子键为一个动画定义名称，在 [[indicator/*.yml|Indicator-Configuration]] 中通过 `animation` 字段引用。
+根键为 `animation:`，每个子键为一个动画定义名称，在 [indicator/*.yml](Indicator-Configuration) 中通过 `animation` 字段引用。
 
 ## 动画类型
 
@@ -131,7 +131,7 @@ animation:
 
 使用 gloomlib-math 表达式驱动动画，可实现螺旋、波浪等复杂运动轨迹。
 
-详细的表达式语法参考 → [[数学表达式|Math-Expressions]]
+详细的表达式语法参考 → [数学表达式](Math-Expressions)
 
 | 字段 | 类型 | 说明 |
 |------|------|------|
