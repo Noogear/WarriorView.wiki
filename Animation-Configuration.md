@@ -87,6 +87,65 @@ animation:
 | `spin` | `{left, right}` | Y 轴旋转角度 |
 | `opacity` | `"N%"` 或 `0-127` | 文本透明度 |
 
+### Delta 修饰符（缓动变化）
+
+所有语法糖字段的数值位置均支持 **delta 修饰符**——通过引用上一帧同属性的变化量来自动实现加速/减速效果，无需手动计算每段数值。
+
+#### 写法
+
+| 格式 | 含义 | 示例 |
+|------|------|------|
+| `0.3` | 绝对值（现有行为不变） | `up: 0.3` |
+| `"+N"` | 增量 = 上一帧增量 + N | `up: "+0.05"` |
+| `"-N"` | 增量 = 上一帧增量 − N | `up: "-0.05"` |
+| `"+N%"` | 增量 = 上一帧增量 × (1 + N%) | `up: "+50%"` — 比上次快 50% |
+| `"-N%"` | 增量 = 上一帧增量 × (1 − N%) | `up: "-40%"` — 比上次慢 40% |
+
+> **注意**：Delta 修饰符必须用引号包裹（YAML 字符串），不加引号的 `+0.1` 会被解析为数字 `0.1`。
+
+#### 适用字段
+
+- `move` 的所有方向键：`up` / `down` / `left` / `right` / `forward` / `backward`
+- `tilt` 的 `left` / `right`
+- `spin` 的 `left` / `right`
+- `size`（统一缩放或 `width` / `height` 分量）
+- `opacity`（有 `+`/`-` 前缀 = delta 修饰符；无前缀 = 绝对值）
+
+#### 示例：减速上浮
+
+```yaml
+timeline:
+  - time: 0
+    size: 1.0
+    opacity: 100%
+  - duration: 5
+    move: { up: 0.3 }          # 基准速度
+  - duration: 5
+    move: { up: "-40%" }       # 慢 40% → 0.18
+  - duration: 5
+    move: { up: "-40%" }       # → 0.108
+  - duration: 5
+    move: { up: "-40%" }       # → 0.065
+  - duration: 10
+    move: { up: "-40%" }       # → 0.039
+    opacity: 0%
+```
+
+#### 示例：混合独立控制
+
+```yaml
+  - duration: 5
+    move: { up: 0.4, right: 0.1 }
+    tilt: { right: 5 }
+  - duration: 5
+    move: { up: "-30%", right: "+20%" }   # 上浮减速, 右移加速
+    tilt: { right: "-50%" }               # 倾斜减速
+  - duration: 5
+    move: { up: "-30%", right: "+20%" }
+    tilt: { right: "-50%" }
+    opacity: 0%
+```
+
 ### 高级变换字段（优先于语法糖）
 
 | 字段 | 格式 | 说明 |
