@@ -17,6 +17,7 @@ reload:
 
 # 列表消息
 list-messages:
+  usage:             "<yellow>用法: <gray>/wv list <white><actions|mappings|indicators|animations>"
   actions-header:    "<green>已注册动作 <gray>(<count>)"           # <count>
   mappings-header:   "<green>事件映射脚本 <gray>(<count>)"         # <count>
   indicators-header: "<green>指示器标签 <gray>(<count>)"           # <count>
@@ -43,5 +44,6 @@ info:
 | `<module>` | reload | 模块名称 |
 | `<target>` | reload | 重载目标 |
 | `<count>` | list-messages, info | 数量 |
+| （无占位符） | list-messages.usage | `/wv list` 裸命令时显示的用法提示 |
 | `<name>` | list-messages | 条目名称 |
 | `<version>` | info | 插件版本号 |

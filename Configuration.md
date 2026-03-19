@@ -14,6 +14,11 @@ scheduler:
   # 30 秒 = 600 ticks
   idle-threshold: 600
 
+  # 检测到任务积压时的有效配额倍率
+  # 有效配额 = max-tasks-per-tick × backlog-burst-multiplier
+  # 设为 1 等同于关闭自适应
+  backlog-burst-multiplier: 3
+
 # ── 变体系统 ────────────────────────────────────────────
 variants:
   # 回退到 Bukkit 权限 API 时，变体缓存的轮询刷新间隔（调度器活跃 Tick）
@@ -41,6 +46,7 @@ timing-log: true
 |------|------|--------|------|
 | `max-tasks-per-tick` | int | `500` | 每 tick 最大执行任务数，防止大量任务阻塞主线程 |
 | `idle-threshold` | int | `600` | 连续空闲多少 tick 后调度器进入休眠（600 tick ≈ 30 秒） |
+| `backlog-burst-multiplier` | int | `3` | 检测到任务积压时的有效配额倍率（有效配额 = `max-tasks-per-tick × backlog-burst-multiplier`），设为 `1` 等同于关闭自适应 |
 
 ### variants — 变体系统
 
