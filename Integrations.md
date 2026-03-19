@@ -22,8 +22,10 @@ integrations:
 启用后，可在 `indicator/*.yml` 中为任意 tag 添加 `variants` 列表，根据攻击者拥有的权限节点显示不同的指示器样式。
 
 **触发条件：**
-- `integrations.luckperms.enabled: true`
 - 对应指示器的 `only-player: true`（默认值即为 `true`）
+- 配置了 `variants` 列表且至少一个变体的 `permission` 不为空
+
+> `integrations.luckperms.enabled` 不影响变体是否生效，只影响权限检查的实现方式（见下方说明）。
 
 **匹配规则：**
 1. 按 `variants` 列表从上到下顺序匹配
@@ -53,7 +55,7 @@ ENTITY_ATTACK:
       animation: spring_bounce
 ```
 
-> 若 LuckPerms 未安装或 `enabled: false`，`variants` 列表将被完全忽略，所有玩家均使用基础配置。
+> 若 LuckPerms 未安装或 `enabled: false`，`variants` 功能仍然生效，权限检查回退到 Bukkit 标准 API（`Player::hasPermission`），并以轮询方式定期刷新权限缓存。安装并启用 LuckPerms 可获得更高性能的内存检查器，以及由权限变更事件驱动的精确缓存失效。
 
 ---
 
