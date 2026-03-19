@@ -6,7 +6,7 @@
 
 | 字段 | 类型 | 默认值 | 说明 |
 |------|------|--------|------|
-| `text-format` | String | `<white>{damage}` | MiniMessage 模板，`{damage}` 替换为格式化后的数值 |
+| `text-format` | String | `<white>{damage}` | MiniMessage 模板，`{damage}` 替换为格式化后的数值。支持嵌入 [PAPI 占位符](Integrations#placeholderapi)，在加载时一次性解析 |
 | `decimal-places` | int | `1` | 数值保留的小数位数 |
 | `position` | Enum | `AIM` | 生成位置算法（见下方枚举表） |
 | `animation` | String | null | 关联的动画定义名称（引用 [animations/*.yml](Animation-Configuration)） |
@@ -44,6 +44,28 @@
 | `VERTICAL` | 仅竖直旋转 |
 | `HORIZONTAL` | 仅水平旋转 |
 | `CENTER` | 总是面向玩家 |
+
+## 权限变体（variants）
+
+当 `config.yml` 中 `integrations.luckperms.enabled: true` 且指示器的 `only-player` 为 `true`（默认）时，可在任意 tag 下增加 `variants` 列表。系统按顶至底匹配第一个满足权限的变体，其余忽略；均不满足则回退到基础配置。
+
+```yaml
+ENTITY_ATTACK:
+  text-format: "<white>{damage}"
+  animation: arc_toss
+
+  # 权限变体列表：按顺序匹配，第一个满足权限的变体生效
+  variants:
+    - permission: "warriorview.indicator.svip"
+      text-format: "<gradient:gold:light_purple>{damage}</gradient>"
+      animation: spring_bounce
+    - permission: "warriorview.indicator.vip"
+      text-format: "<gold><bold>⚔ {damage}</bold>"
+      animation: spring_bounce
+```
+
+> 变体中未填写的字段自动继承父层 tag 的配置。当 LuckPerms 未安装或已禁用时，`variants` 列表全部被忽略。
+> 详见 [集成说明](Integrations#luckperms)。
 
 ## 示例
 

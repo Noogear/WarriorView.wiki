@@ -40,3 +40,4 @@ default:
 ```
 
 效果示例：`123.4` → `𝟙𝟚𝟛·𝟜`
+> 替换目标字符（YAML 值）支持嵌入 [PAPI 占位符](Integrations#placeholderapi)，例如 `"0": "%server_name%"` 将在加载时自动替换为服务器名称。

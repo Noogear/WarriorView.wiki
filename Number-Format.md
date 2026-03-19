@@ -33,3 +33,5 @@ default:
   number-format: compact    # 引用上面定义的规则名
   decimal-places: 1          # 保留 1 位小数
 ```
+
+> 后缀字符串（YAML 值）支持嵌入 [PAPI 占位符](Integrations#placeholderapi)，例如 `1000: "%server_name%_K"` 将在加载时解析并固定为对应值。

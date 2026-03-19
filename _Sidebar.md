@@ -3,6 +3,7 @@
 - [首页](Home)
 - [快速开始](Getting-Started)
 - [命令](Commands)
+- [集成（LuckPerms / PAPI）](Integrations)
 
 ### 配置文件
 

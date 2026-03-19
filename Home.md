@@ -18,12 +18,15 @@
 |------|------|------|
 | **Paper** | 1.21+ | 必须 |
 | **PacketEvents** | 2.x | 必须，需在 WarriorView 之前加载 |
+| **LuckPerms** | 5.x | 可选，启用后支持按权限节点区分指示器样式 |
+| **PlaceholderAPI** | 2.x | 可选，启用后支持在文本/格式配置中使用全局占位符 |
 | **Folia** | — | 兼容（非必须） |
 
 ## 快速导航
 
 - [Getting Started](Getting-Started) — 安装与配置文件结构
 - [Commands](Commands) — 命令列表
+- [Integrations](Integrations) — LuckPerms 变体 / PlaceholderAPI 占位符
 - **配置文件：**
   - [config.yml](Configuration)
   - [message.yml](Message-Configuration)

@@ -24,11 +24,17 @@ scheduler:
   # 30 秒 = 600 ticks
   idle-threshold: 600
 
-# ── 指示器引擎 ────────────────────────────────────────────────────────────────
-indicator:
-  # 指示器可见最大距离（方块数）
-  # 超过此距离的玩家不会收到指示器数据包
-  max-distance: 24.0
+# ── 插件集成 ──────────────────────────────────────────────────────────────────
+integrations:
+  # PlaceholderAPI 集成（需要安装 PlaceholderAPI 插件）
+  # 仅在加载/重载时解析占位符，运行期无开销
+  placeholderapi:
+    enabled: true
+
+  # LuckPerms 集成（需要安装 LuckPerms 插件）
+  # 启用后指示器支持按权限节点显示不同样式（variants）
+  luckperms:
+    enabled: true
 
 # ── 调试 ──────────────────────────────────────────────────────────────────────
 # 是否在控制台输出每次重载的耗时日志
@@ -46,11 +52,12 @@ timing-log: true
 | `max-tasks-per-tick` | int | `500` | 每 tick 最大执行任务数，防止大量任务阻塞主线程 |
 | `idle-threshold` | int | `600` | 连续空闲多少 tick 后调度器进入休眠（600 tick ≈ 30 秒） |
 
-### indicator — 指示器引擎
+### integrations — 插件集成
 
 | 字段 | 类型 | 默认值 | 说明 |
-|------|------|--------|------|
-| `max-distance` | double | `24.0` | 指示器可见最大距离（方块数），超出此距离的玩家不会收到数据包 |
+|------|------|--------|-----------|
+| `integrations.placeholderapi.enabled` | boolean | `true` | 是否启用 PlaceholderAPI 集成，详见 [集成说明](Integrations) |
+| `integrations.luckperms.enabled` | boolean | `true` | 是否启用 LuckPerms 集成，详见 [集成说明](Integrations) |
 
 ### 调试
 

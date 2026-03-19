@@ -7,6 +7,10 @@
 3. 将 WarriorView 放入 `plugins/` 目录
 4. 启动服务器，插件将自动生成默认配置文件
 
+**可选依赖（按需安装）：**
+- **LuckPerms** — 安装后可为不同权限组的玩家显示不同指示器样式（variants 功能）
+- **PlaceholderAPI** — 安装后可在 `text-format`、`char-replace` 替换值、`number-format` 后缀中嵌入全局占位符
+
 ## 配置文件结构
 
 ```
